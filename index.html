@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="description" content="Encuentra las tiendas La Poción en Colombia, filtra por ciudad y abre la ruta hasta la más cercana.">
+    <title>Tiendas · La Poción</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+    <!-- Enlace para saltar al contenido con el teclado. -->
+    <a class="salto" href="#tiendas">Ir al directorio de tiendas</a>
+
+    <!-- ================= Cabecera ================= -->
+    <header class="cabecera">
+        <div class="contenedor cabecera-fila">
+            <a class="marca" href="./">
+                <span class="marca-icono" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="M12 2.5S20 11 20 15.5a8 8 0 0 1-16 0C4 11 12 2.5 12 2.5Z" fill="#E50076"/>
+                        <circle cx="9.5" cy="15.5" r="1.7" fill="#fff" opacity=".8"/>
+                        <circle cx="14" cy="13" r="1" fill="#fff" opacity=".6"/>
+                    </svg>
+                </span>
+                La Poción
+            </a>
+            <p class="cabecera-nota">Tiendas oficiales · Colombia</p>
+        </div>
+    </header>
+
+    <main>
+        <!-- ================= Portada ================= -->
+        <section class="portada" aria-labelledby="titulo-portada">
+            <div class="contenedor portada-fila">
+                <div class="portada-texto">
+                    <p class="sobrelinea"><span class="punto" aria-hidden="true"></span>Puntos de venta</p>
+                    <h1 id="titulo-portada">Tu próxima <span class="rosa">poción</span> está cerca.</h1>
+                    <p class="bajada">Encuentra dónde comprar La Poción, filtra por ciudad y abre la ruta en tu mapa.</p>
+                </div>
+
+                <!-- Dibujo decorativo: no aporta información, por eso aria-hidden. -->
+                <div class="portada-dibujo" aria-hidden="true">
+                    <svg class="pocion" viewBox="0 0 260 300" focusable="false">
+                        <defs>
+                            <linearGradient id="liquido" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#E50076"/>
+                                <stop offset="1" stop-color="#5C0F8B"/>
+                            </linearGradient>
+                            <clipPath id="frasco-recorte">
+                                <path d="M112 62 L112 98 C112 110 96 116 86 130 C64 160 66 216 130 216 C194 216 196 160 174 130 C164 116 148 110 148 98 L148 62 Z"/>
+                            </clipPath>
+                        </defs>
+
+                        <circle cx="130" cy="155" r="112" fill="none" stroke="#1DCAD3" stroke-width="1.5" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/>
+
+                        <ellipse cx="130" cy="230" rx="68" ry="9" fill="#54565A" opacity=".08"/>
+
+                        <path d="M112 62 L112 98 C112 110 96 116 86 130 C64 160 66 216 130 216 C194 216 196 160 174 130 C164 116 148 110 148 98 L148 62 Z" fill="#fff" stroke="#54565A" stroke-width="3" stroke-linejoin="round"/>
+
+                        <g clip-path="url(#frasco-recorte)">
+                            <path d="M50 176 C76 160 100 188 128 176 C156 164 178 186 210 172 L210 240 L50 240 Z" fill="url(#liquido)"/>
+                            <path d="M50 176 C76 160 100 188 128 176 C156 164 178 186 210 172" fill="none" stroke="#fff" stroke-width="2" opacity=".4"/>
+                            <circle cx="104" cy="204" r="9" fill="#1DCAD3" opacity=".9"/>
+                            <circle cx="152" cy="224" r="6" fill="#1DCAD3" opacity=".75"/>
+                            <circle cx="128" cy="242" r="4" fill="#fff" opacity=".55"/>
+                            <circle cx="168" cy="196" r="4" fill="#fff" opacity=".5"/>
+                            <circle cx="88" cy="232" r="3" fill="#fff" opacity=".5"/>
+                        </g>
+
+                        <path d="M92 150 C82 168 82 194 92 212" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+                        <path d="M176 160 C184 178 184 198 178 214" fill="none" stroke="#54565A" stroke-width="2" stroke-linecap="round" opacity=".25"/>
+
+                        <path d="M112 62 L112 98 C112 110 96 116 86 130 C64 160 66 216 130 216 C194 216 196 160 174 130 C164 116 148 110 148 98 L148 62" fill="none" stroke="#54565A" stroke-width="3" stroke-linejoin="round"/>
+
+                        <rect x="103" y="34" width="54" height="30" rx="8" fill="#5C0F8B"/>
+                        <line x1="114" y1="45" x2="146" y2="45" stroke="#E50076" stroke-width="3" stroke-linecap="round"/>
+
+                        <g fill="#1DCAD3">
+                            <path d="M214 92 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+                            <path d="M44 116 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity=".8"/>
+                        </g>
+                        <circle cx="222" cy="150" r="5" fill="#E50076" opacity=".85"/>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= Directorio ================= -->
+        <section class="directorio" id="tiendas" tabindex="-1" aria-labelledby="titulo-directorio">
+            <div class="contenedor">
+                <h2 id="titulo-directorio" class="oculto">Directorio de tiendas</h2>
+
+                <!-- Filtro: app.js llena las opciones con las ciudades del JSON. -->
+                <div class="filtro">
+                    <div class="filtro-campo">
+                        <label for="ciudad">Ciudad</label>
+                        <div class="select-envoltura">
+                            <select id="ciudad" name="ciudad">
+                                <option value="">Todas las ciudades</option>
+                            </select>
+                            <svg class="select-flecha" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                                <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- aria-live hace que el lector de pantalla anuncie los cambios. -->
+                    <p class="filtro-cuenta" aria-live="polite" aria-atomic="true">
+                        <span class="filtro-punto" aria-hidden="true"></span>
+                        <strong id="contador">0</strong>
+                        <span id="contador-texto">tiendas</span>
+                    </p>
+                </div>
+
+                <!-- Mensajes de estado: solo se ve uno a la vez. -->
+                <p class="aviso" id="aviso-error" role="alert" hidden></p>
+                <p class="cargando" id="cargando">Cargando tiendas…</p>
+
+                <!-- Aquí app.js inserta las tarjetas. -->
+                <div class="rejilla" id="lista-tiendas"></div>
+
+                <p class="sin-resultados" id="sin-resultados" hidden>No hay tiendas en esa ciudad.</p>
+
+                <noscript>
+                    <p class="aviso-js">Esta página necesita JavaScript para mostrar las tiendas. Actívalo en tu navegador.</p>
+                </noscript>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= Pie ================= -->
+    <footer class="pie">
+        <div class="contenedor pie-fila">
+            <p class="pie-marca">La Poción</p>
+            <p class="pie-nota">Tiendas oficiales en Colombia</p>
+        </div>
+    </footer>
+
+    <!-- Plantilla de una tarjeta. app.js la copia por cada tienda. -->
+    <template id="plantilla-tienda">
+        <article class="tienda">
+            <p class="tienda-cabeza">
+                <span class="tienda-numero"></span>
+                <span class="tienda-separador" aria-hidden="true"></span>
+                <span class="tienda-ciudad"></span>
+                <span class="tienda-estado" hidden>Cerrada</span>
+            </p>
+
+            <h3 class="tienda-nombre"></h3>
+            <p class="tienda-direccion"></p>
+
+            <dl class="tienda-datos">
+                <div class="dato" data-dato="horario">
+                    <dt>Horario</dt>
+                    <dd></dd>
+                </div>
+                <div class="dato" data-dato="telefono">
+                    <dt>Teléfono</dt>
+                    <dd><a href=""></a></dd>
+                </div>
+            </dl>
+
+            <p class="tienda-observacion" hidden></p>
+
+            <div class="tienda-pie">
+                <a class="boton-ruta" target="_blank" rel="noopener noreferrer">
+                    Cómo llegar
+                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                        <path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </div>
+        </article>
+    </template>
+
+    <!-- Librería que sabe leer .xlsx (se carga antes que el módulo). -->
+    <script src="vendor/xlsx.full.min.js"></script>
+    <!-- type="module" permite usar import/export entre archivos. -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

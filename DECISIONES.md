@@ -6,30 +6,48 @@ y aplicadas en el código.
 ## 1. Mostrar las tiendas cerradas
 
 **Decisión:** no ocultar las tiendas con estado "Cerrada"; mostrarlas
-en el directorio con una etiqueta "Cerrada" ya que puede ser util para que el usuario este enterado de la actualidad de las tiendas.
-
-**Antes:** el portal solo publicaba tiendas activas.
+en el directorio con una etiqueta "Cerrada" ya que puede ser útil para
+que el usuario esté enterado de la actualidad de las tiendas.
 
 **Ahora:** se publican las 11 tiendas del Excel (9 activas y 2 cerradas).
-Las cerradas conservan su información y su botón "Cómo llegar", con un
-estilo más discreto. Dentro de cada ciudad, las activas aparecen primero.
+Las cerradas conservan su información, pero el botón "Cómo llegar"
+queda desactivado. Dentro de cada ciudad, las activas aparecen primero.
 
 **Consecuencia:** Pereira aparece en el filtro de ciudades, porque su
 única tienda está cerrada.
 
-## 2. Organizar el código en MVC
+## 2. Sitio estático con JavaScript y CSS
 
-**Decisión:** dejar de mezclar HTML y lógica en un solo `index.php` y
-separar el proyecto en modelo, vista y controlador.
+**Decisión:** servir la web como archivos estáticos: `index.html`,
+`estilos.css` y módulos JavaScript en `js/`.
 
-**Antes:** un único `api/index.php` con la lectura del Excel, las reglas
-de datos y todo el HTML.
+**Ahora:** no hay backend. La página se puede alojar en cualquier
+hosting estático y se puede leer y entender archivo por archivo.
 
-**Ahora:**
-- `api/index.php`: punto de entrada.
-- `api/src/`: lectura del Excel, modelo, controlador y utilidades.
-- `api/vistas/`: HTML separado en parciales.
-- `api/config/`: rutas del proyecto.
+**Consecuencia:** el Excel debe ser accesible desde el navegador, así
+que deja de ser privado. No se usa base de datos.
 
-**Consecuencia:** hay más archivos, pero cada uno tiene una
-responsabilidad clara. No se añadieron frameworks ni dependencias.
+## 3. Leer el Excel directamente en el navegador
+
+**Decisión:** usar la librería SheetJS (guardada en `vendor/`) para abrir
+`datos/tiendas.xlsx`, en lugar de convertir el Excel a JSON.
+
+**Ahora:** `js/excel.js` lee el Excel y `js/tiendas.js` aplica las reglas
+de limpieza. `js/app.js` solo pinta y filtra.
+
+**Consecuencia:** se actualiza el Excel y listo, sin pasos intermedios.
+La librería pesa ~930 KB y el Excel queda público; no debe contener
+datos privados.
+
+## 4. Corregir los datos en el Excel
+
+**Decisión:** arreglar en `datos/tiendas.xlsx` las ciudades escritas
+distinto, la tienda duplicada, los teléfonos y el HTML, en vez de sumar
+reglas a `tiendas.js`.
+
+**Ahora:** el Excel tiene 11 tiendas, ciudades unificadas, teléfonos con
+un mismo formato y observaciones limpias. `tiendas.js` solo arma las
+tiendas, valida coordenadas y las ordena.
+
+**Consecuencia:** el código es más corto y fácil de entender. Si llega
+otro Excel sucio, hay que corregirlo en el archivo.

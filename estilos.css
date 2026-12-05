@@ -409,18 +409,6 @@ h1 .rosa {
     color: var(--gris);
 }
 
-.tienda--cerrada .boton-ruta {
-    border: 1.5px solid var(--carbon);
-    background: #fff;
-    color: var(--carbon);
-}
-
-.tienda--cerrada .boton-ruta:hover {
-    border-color: var(--rosa);
-    color: var(--rosa);
-    box-shadow: none;
-}
-
 .tienda-nombre {
     color: var(--carbon);
     font-size: 1.3rem;
@@ -518,7 +506,7 @@ h1 .rosa {
     transition: box-shadow .2s ease;
 }
 
-.boton-ruta:hover {
+.boton-ruta:not(.boton-ruta--desactivado):hover {
     box-shadow: 0 8px 18px rgba(229, 0, 118, 0.24);
 }
 
@@ -532,8 +520,16 @@ h1 .rosa {
     transition: transform .2s ease;
 }
 
-.boton-ruta:hover svg {
+.boton-ruta:not(.boton-ruta--desactivado):hover svg {
     transform: translate(2px, -2px);
+}
+
+/* Tienda cerrada: el botón se ve, pero no se puede usar. */
+.boton-ruta--desactivado {
+    border: 1.5px solid var(--linea);
+    background: #fff;
+    color: var(--gris);
+    cursor: not-allowed;
 }
 
 .sin-resultados {
@@ -682,4 +678,11 @@ h1 .rosa {
     .boton-ruta:hover svg {
         transform: none;
     }
+}
+
+/* ---------- Versión estática ---------- */
+
+.cargando {
+    padding: 2rem 0;
+    color: var(--gris);
 }

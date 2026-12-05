@@ -1,0 +1,29 @@
+# La Poción · sitio estático
+# Ubicación: htdocs/.htaccess (junto a index.html)
+
+DirectoryIndex index.html
+
+# No mostrar listados de carpetas.
+# Si el hosting devuelve error 500 por esta línea, quítala: no es crítica.
+Options -Indexes
+
+# Bloquear archivos ocultos y documentos que no deben publicarse.
+# El Excel sí se permite: la web lo lee con fetch. No subas datos privados ahí.
+<FilesMatch "(^\.|\.(md|sql|log|ini|lock|bak)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Nada que empiece por punto: .git, .env, .htaccess...
+    RewriteRule (^|/)\. - [F,L]
+</IfModule>
+
+# Cabeceras de seguridad (si el hosting permite mod_headers).
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Frame-Options "DENY"
+    Header set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+</IfModule>
