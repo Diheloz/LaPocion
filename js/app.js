@@ -24,6 +24,7 @@ const cargando = document.querySelector('#cargando');
 const sinResultados = document.querySelector('#sin-resultados');
 const avisoError = document.querySelector('#aviso-error');
 const plantilla = document.querySelector('#plantilla-tienda');
+const filtro = document.querySelector('.filtro');
 
 /**
  * Punto de partida: lee el Excel y prepara la página.
@@ -42,21 +43,31 @@ async function iniciar() {
         actualizarContador(tiendas.length);
         cargando.hidden = true;
     } catch (error) {
-        // El detalle queda en la consola; a la visita se le muestra un aviso.
-        console.error(error);
-        cargando.hidden = true;
-        avisoError.hidden = false;
-        avisoError.textContent = 'No pudimos cargar el directorio de tiendas. Intenta de nuevo más tarde.';
-        document.querySelector('.filtro').hidden = true;
+        mostrarError(error);
     }
 }
 
 /**
+ * Muestra un aviso si el Excel no se pudo cargar.
+ * El detalle técnico queda en la consola del navegador.
+ */
+function mostrarError(error) {
+    console.error(error);
+    cargando.hidden = true;
+    avisoError.hidden = false;
+    avisoError.textContent = 'No pudimos cargar el directorio de tiendas. Intenta de nuevo más tarde.';
+    filtro.hidden = true;
+}
+
+/**
  * Llena el <select> con las ciudades que tienen tiendas.
- * Set elimina repetidas y localeCompare ordena respetando tildes.
  */
 function pintarCiudades(tiendas) {
-    const ciudades = [...new Set(tiendas.map((tienda) => tienda.ciudad))];
+    // map() saca solo las ciudades y Set elimina las repetidas.
+    const nombres = tiendas.map((tienda) => tienda.ciudad);
+    const ciudades = [...new Set(nombres)]; // [...] vuelve a convertirlo en arreglo
+
+    // localeCompare('es') ordena alfabéticamente respetando tildes.
     ciudades.sort((a, b) => a.localeCompare(b, 'es'));
 
     for (const ciudad of ciudades) {
@@ -80,18 +91,26 @@ function pintarTiendas(tiendas) {
  * Crea la tarjeta de una tienda usando la plantilla de index.html.
  */
 function crearTarjeta(tienda, indice) {
+    // El <template> no se ve en la página. cloneNode(true) hace una copia
+    // completa por cada tienda, así cada tarjeta es independiente.
     const nodo = plantilla.content.cloneNode(true);
     const tarjeta = nodo.querySelector('.tienda');
 
-    // data-ciudad es lo que lee el filtro después.
+    // Guardamos la ciudad en data-ciudad para poder filtrar después.
     tarjeta.dataset.ciudad = tienda.ciudad;
+
+    // Una tienda cerrada recibe una clase extra para cambiar su estilo.
     if (tienda.cerrada) {
         tarjeta.classList.add('tienda--cerrada');
     }
 
+    // padStart(2, '0') convierte 1 en "01" y 10 en "10".
     nodo.querySelector('.tienda-numero').textContent = String(indice + 1).padStart(2, '0');
     nodo.querySelector('.tienda-ciudad').textContent = tienda.ciudad;
+
+    // hidden = true esconde la etiqueta; false la muestra.
     nodo.querySelector('.tienda-estado').hidden = !tienda.cerrada;
+
     nodo.querySelector('.tienda-nombre').textContent = tienda.nombre;
     nodo.querySelector('.tienda-direccion').textContent = tienda.direccion;
 
@@ -138,7 +157,10 @@ function filtrar() {
     let visibles = 0;
 
     for (const tarjeta of listaTiendas.querySelectorAll('.tienda')) {
+        // Si el filtro está en "Todas" ('') o la ciudad coincide:
         const coincide = ciudad === '' || tarjeta.dataset.ciudad === ciudad;
+
+        // hidden = true esconde la tarjeta.
         tarjeta.hidden = !coincide;
 
         if (coincide) {

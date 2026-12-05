@@ -1,134 +1,194 @@
 /**
  * Reglas de datos de las tiendas.
  * ---------------------------------------------------------------------
- * El Excel ya viene corregido: ciudades unificadas, sin tiendas
- * repetidas, teléfonos con un mismo formato y observaciones sin HTML.
- * Por eso aquí solo hay que:
+ * El Excel ya viene corregido, así que este archivo solo:
+ * 1. Lee las columnas por su nombre.
+ * 2. Convierte cada fila en un objeto de tienda.
+ * 3. Valida las coordenadas y arma el enlace del mapa.
+ * 4. Ordena las tiendas.
  *
- * 1. Leer las columnas por su nombre.
- * 2. Convertir cada fila en un objeto de tienda.
- * 3. Validar las coordenadas y armar el enlace del mapa.
- * 4. Ordenar las tiendas para mostrarlas.
- * 
+ * Ejemplo de una fila del Excel (después de SheetJS):
+ * ['T001', 'Belleza Aurora Chipichape', 'Colombia', 'Cali', ...]
+ *
+ * Y así queda una tienda:
+ * { nombre: 'Belleza Aurora Chipichape', ciudad: 'Cali', ... }
  */
 
 /**
- * Texto simple: convierte el valor en cadena, quita null/undefined y
- * los espacios de los extremos.
+ * Convierte cualquier valor en texto sin espacios sobrantes.
+ * Si la celda está vacía (null o undefined), devuelve ''.
  */
 function texto(valor) {
-    return String(valor ?? '').trim();
+    if (valor === null || valor === undefined) {
+        return '';
+    }
+
+    return String(valor).trim();
 }
 
 /**
  * Devuelve el valor de una columna de una fila.
- * Si la columna no existe, devuelve cadena vacía.
+ * `columnas` guarda en qué posición está cada columna.
  */
 function campo(fila, columnas, nombre) {
-    const indice = columnas[nombre];
-    return indice === undefined ? '' : texto(fila[indice]);
+    const posicion = columnas[nombre];
+    if (posicion === undefined) {
+        return '';
+    }
+
+    return texto(fila[posicion]);
 }
 
 /**
- * Convierte una coordenada en número, o devuelve null si no sirve.
- * Se valida que esté dentro del rango (90 para latitud, 180 para longitud).
+ * Convierte una coordenada en número.
+ * Devuelve null si está vacía, no es un número o se sale del rango.
  */
 function coordenada(valor, limite) {
     const cadena = texto(valor);
+
+    // Celda vacía: la tienda no tiene esa coordenada.
     if (cadena === '') {
         return null;
     }
 
     const numero = Number(cadena);
-    return Number.isFinite(numero) && Math.abs(numero) <= limite ? numero : null;
+
+    // Number('hola') devuelve NaN, y NaN no es un número válido.
+    if (!Number.isFinite(numero)) {
+        return null;
+    }
+
+    // Una latitud va de -90 a 90; una longitud, de -180 a 180.
+    if (Math.abs(numero) > limite) {
+        return null;
+    }
+
+    return numero;
 }
 
 /**
- * Enlace de Google Maps. Usa las coordenadas si existen; si no,
- * busca la dirección escrita.
+ * Enlace de Google Maps.
+ * Si hay coordenadas lleva al punto exacto; si no, busca la dirección.
  */
 function urlComoLlegar(tienda) {
-    const destino = tienda.latitud !== null && tienda.longitud !== null
-        ? `${tienda.latitud},${tienda.longitud}`
-        : `${tienda.direccion}, ${tienda.ciudad}, ${tienda.pais || 'Colombia'}`;
+    let destino;
 
+    if (tienda.latitud !== null && tienda.longitud !== null) {
+        destino = `${tienda.latitud},${tienda.longitud}`;
+    } else {
+        const pais = tienda.pais || 'Colombia';
+        destino = `${tienda.direccion}, ${tienda.ciudad}, ${pais}`;
+    }
+
+    // encodeURIComponent convierte espacios y signos en un formato válido para una URL.
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
 }
 
 /**
- * Convierte las filas del Excel en tiendas listas para la vista.
+ * Convierte el encabezado del Excel en un índice de columnas.
  *
- * @param {Array<Array<string|number>>} filas
- * @returns {Array<Object>}
+ * Entra:  ['id', 'nombre', 'pais', 'ciudad', ...]
+ * Sale:   { id: 0, nombre: 1, pais: 2, ciudad: 3, ... }
+ */
+function indicesDeColumnas(encabezado) {
+    const columnas = {};
+
+    encabezado.forEach((nombre, indice) => {
+        const clave = texto(nombre).toLowerCase();
+        columnas[clave] = indice;
+    });
+
+    return columnas;
+}
+
+/**
+ * Crea una tienda a partir de una fila.
+ * Devuelve null si la fila está vacía o no tiene nombre.
+ */
+function crearTienda(fila, columnas) {
+    const nombre = campo(fila, columnas, 'nombre');
+    if (nombre === '') {
+        return null;
+    }
+
+    const latitud = coordenada(campo(fila, columnas, 'latitud'), 90);
+    const longitud = coordenada(campo(fila, columnas, 'longitud'), 180);
+
+    // Un punto necesita las dos coordenadas. Si falta una, se usa la dirección.
+    const tienePunto = latitud !== null && longitud !== null;
+
+    const telefono = campo(fila, columnas, 'telefono');
+
+    const tienda = {
+        nombre,
+        ciudad: campo(fila, columnas, 'ciudad'),
+        direccion: campo(fila, columnas, 'direccion'),
+        pais: campo(fila, columnas, 'pais'),
+        // Se compara en minúsculas para no depender de "Cerrada" o "CERRADA".
+        cerrada: campo(fila, columnas, 'estado').toLowerCase() === 'cerrada',
+        latitud: tienePunto ? latitud : null,
+        longitud: tienePunto ? longitud : null,
+        telefonoVisible: telefono,
+        // \D significa "cualquier cosa que no sea un dígito".
+        telefonoEnlace: telefono.replace(/\D+/g, ''),
+        horario: campo(fila, columnas, 'horario'),
+        observaciones: campo(fila, columnas, 'observaciones'),
+    };
+
+    tienda.urlMapa = urlComoLlegar(tienda);
+
+    return tienda;
+}
+
+/**
+ * Ordena las tiendas:
+ * 1. Por ciudad.
+ * 2. Las activas antes que las cerradas.
+ * 3. Por nombre.
+ */
+function ordenarTiendas(a, b) {
+    const porCiudad = a.ciudad.localeCompare(b.ciudad, 'es');
+    if (porCiudad !== 0) {
+        return porCiudad;
+    }
+
+    if (a.cerrada !== b.cerrada) {
+        // true (cerrada) va después de false (activa).
+        return a.cerrada ? 1 : -1;
+    }
+
+    return a.nombre.localeCompare(b.nombre, 'es');
+}
+
+/**
+ * Convierte las filas del Excel en tiendas listas para mostrar.
  */
 export function prepararTiendas(filas) {
     if (filas.length === 0) {
         throw new Error('El Excel está vacío.');
     }
 
-    // La primera fila son los nombres de las columnas.
-    // Queda así: { nombre: 1, ciudad: 3, ... }
-    const columnas = {};
-    filas[0].forEach((nombre, indice) => {
-        columnas[texto(nombre).toLowerCase()] = indice;
-    });
+    const columnas = indicesDeColumnas(filas[0]);
 
-    for (const requerida of ['nombre', 'ciudad', 'direccion', 'estado']) {
-        if (columnas[requerida] === undefined) {
-            throw new Error(`Falta la columna ${requerida} en el Excel.`);
+    // Si falta una columna esencial, avisamos en vez de mostrar tarjetas vacías.
+    const requeridas = ['nombre', 'ciudad', 'direccion', 'estado'];
+    for (const nombre of requeridas) {
+        if (columnas[nombre] === undefined) {
+            throw new Error(`Falta la columna ${nombre} en el Excel.`);
         }
     }
 
     const tiendas = [];
 
-    // slice(1) salta el encabezado.
+    // slice(1) salta la primera fila (el encabezado).
     for (const fila of filas.slice(1)) {
-        const nombre = campo(fila, columnas, 'nombre');
-        if (nombre === '') {
-            continue; // fila vacía
+        const tienda = crearTienda(fila, columnas);
+        if (tienda !== null) {
+            tiendas.push(tienda);
         }
-
-        let latitud = coordenada(campo(fila, columnas, 'latitud'), 90);
-        let longitud = coordenada(campo(fila, columnas, 'longitud'), 180);
-
-        // Las coordenadas van en pareja: si falta una, no hay punto.
-        if (latitud === null || longitud === null) {
-            latitud = null;
-            longitud = null;
-        }
-
-        const telefono = campo(fila, columnas, 'telefono');
-
-        const tienda = {
-            nombre,
-            ciudad: campo(fila, columnas, 'ciudad'),
-            direccion: campo(fila, columnas, 'direccion'),
-            pais: campo(fila, columnas, 'pais'),
-            cerrada: campo(fila, columnas, 'estado').toLowerCase() === 'cerrada',
-            latitud,
-            longitud,
-            telefonoVisible: telefono,
-            telefonoEnlace: telefono.replace(/\D+/g, ''),
-            horario: campo(fila, columnas, 'horario'),
-            observaciones: campo(fila, columnas, 'observaciones'),
-        };
-        tienda.urlMapa = urlComoLlegar(tienda);
-        tiendas.push(tienda);
     }
 
-    // Orden: ciudad, activas antes que cerradas y, dentro, por nombre.
-    tiendas.sort((a, b) => {
-        const porCiudad = a.ciudad.localeCompare(b.ciudad, 'es');
-        if (porCiudad !== 0) {
-            return porCiudad;
-        }
-
-        if (a.cerrada !== b.cerrada) {
-            return a.cerrada ? 1 : -1;
-        }
-
-        return a.nombre.localeCompare(b.nombre, 'es');
-    });
+    tiendas.sort(ordenarTiendas);
 
     return tiendas;
 }

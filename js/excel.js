@@ -2,7 +2,8 @@
  * Lectura del Excel en el navegador.
  * ---------------------------------------------------------------------
  * SheetJS (cargado desde vendor/xlsx.full.min.js) entiende el formato
- * .xlsx. Este archivo solo lo usa y devuelve las filas.
+ * .xlsx. Un Excel es un ZIP con archivos XML dentro: SheetJS lo
+ * descomprime y lo interpreta. Este archivo solo lo usa y devuelve las filas.
  */
 
 // XLSX es la variable global que crea vendor/xlsx.full.min.js.
@@ -11,11 +12,11 @@ const XLSX = window.XLSX;
 /**
  * Descarga un Excel y devuelve sus filas.
  *
- * Cada fila es un arreglo de celdas, por ejemplo:
- * ["T001", "Belleza Aurora Chipichape", "Colombia", "Cali", ...]
+ * `ruta` es la dirección del archivo, por ejemplo "datos/tiendas.xlsx".
  *
- * @param {string} ruta dirección del archivo, por ejemplo "datos/tiendas.xlsx"
- * @returns {Promise<Array<Array<string|number>>>}
+ * La función es `async` porque espera a que el archivo se descargue.
+ * El resultado es una lista de filas y cada fila es una lista de celdas:
+ * ["T001", "Belleza Aurora Chipichape", "Colombia", "Cali", ...]
  */
 export async function leerFilasExcel(ruta) {
     const respuesta = await fetch(ruta);
@@ -30,8 +31,9 @@ export async function leerFilasExcel(ruta) {
 
     const libro = XLSX.read(buffer, { type: 'array' });
 
-    // Se usa la primera hoja del libro.
-    const hoja = libro.Sheets[libro.SheetNames[0]];
+    // SheetNames es la lista de hojas del libro; usamos la primera.
+    const nombreHoja = libro.SheetNames[0];
+    const hoja = libro.Sheets[nombreHoja];
 
     // header: 1 => cada fila es un arreglo (no un objeto).
     // defval: "" => las celdas vacías llegan como cadena vacía.

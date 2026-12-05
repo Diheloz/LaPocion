@@ -8,9 +8,8 @@ Portal público de tiendas de La Poción: sitio estático (HTML + CSS + JavaScri
 - `js/app.js`: orquesta. Carga los datos, pinta las tarjetas y filtra. No debe crecer con lógica de Excel ni de limpieza.
 - `js/excel.js`: descarga el Excel con `fetch` y lo abre con SheetJS. Devuelve filas.
 - `js/tiendas.js`: recibe las filas sucias y devuelve tiendas limpias (reglas de datos).
-- `vendor/xlsx.full.min.js`: SheetJS 0.20.3 guardado localmente. No lo cambies por un CDN: la CSP solo permite recursos propios.
+- `vendor/xlsx.full.min.js`: SheetJS 0.20.3 guardado localmente. No lo cambies por un CDN.
 - `datos/tiendas.xlsx`: fuente de datos. Es pública a propósito porque el navegador la descarga.
-- `.htaccess`: cabeceras de seguridad y bloqueo de archivos ocultos/documentos; el `.xlsx` se permite.
 - `marca/colores.md` manda en el diseño: fondo blanco, rosa para acciones, púrpura para piezas especiales, teal para datos/apoyo. No introduzcas otros colores.
 
 ## Prueba local

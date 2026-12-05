@@ -48,7 +48,6 @@ No se utilizan gestores de paquetes ni frameworks: SheetJS se incluye como un ar
 │   └── xlsx.full.min.js          ← SheetJS (lectura de .xlsx)
 ├── datos/
 │   └── tiendas.xlsx              ← datos de las tiendas
-├── .htaccess                     ← reglas de Apache para el despliegue
 ├── marca/
 │   └── colores.md                ← colores y tipografía de la marca
 ├── AGENTS.md                     ← notas para asistentes de IA
@@ -82,7 +81,7 @@ Si el archivo falta o quieres restaurarlo:
    <script type="module" src="js/app.js"></script>
    ```
 
-No uses `npm install xlsx` (la versión de npm está desactualizada) ni cargues la librería desde un CDN: el `.htaccess` aplica una CSP que solo permite archivos del propio sitio.
+No uses `npm install xlsx` (la versión de npm está desactualizada) ni cargues la librería desde un CDN: debe quedar local en `vendor/xlsx.full.min.js` para que la app funcione sin depender de terceros.
 
 ### Pasos
 
