@@ -57,11 +57,32 @@ No se utilizan gestores de paquetes ni frameworks: SheetJS se incluye como un ar
 
 ## Cómo ejecutarlo desde cero
 
+Funciona igual en Windows, macOS o Linux. Solo necesitas VS Code, la extensión Live Server y un navegador moderno.
+
 ### Requisitos
 
 - Visual Studio Code.
 - La extensión **Live Server**, disponible en el marketplace de VS Code.
-- No hay dependencias que instalar.
+- Un navegador moderno (Chrome, Edge, Firefox o Safari).
+
+No hace falta PHP, Node, Python ni una base de datos.
+
+### SheetJS (lectura del Excel)
+
+La librería ya está incluida en `vendor/xlsx.full.min.js` (SheetJS 0.20.3), así que **no hay que instalarla**.
+
+Si el archivo falta o quieres restaurarlo:
+
+1. Descarga <https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js>.
+2. Guárdalo como `vendor/xlsx.full.min.js` (mismo nombre y carpeta).
+3. Verifica que `index.html` cargue primero la librería y luego `js/app.js`:
+
+   ```html
+   <script src="vendor/xlsx.full.min.js"></script>
+   <script type="module" src="js/app.js"></script>
+   ```
+
+No uses `npm install xlsx` (la versión de npm está desactualizada) ni cargues la librería desde un CDN: el `.htaccess` aplica una CSP que solo permite archivos del propio sitio.
 
 ### Pasos
 
@@ -72,7 +93,7 @@ No se utilizan gestores de paquetes ni frameworks: SheetJS se incluye como un ar
 5. El navegador se abre solo en una dirección como <http://127.0.0.1:5500>.
 6. Para detenerlo, haz clic de nuevo en **“Port: 5500”** o cierra la pestaña.
 
-No hay que crear una base de datos ni configurar opciones adicionales.
+No hay que crear una base de datos ni configurar opciones adicionales. Si la página carga pero no muestra tiendas, revisa que existan `datos/tiendas.xlsx` y `vendor/xlsx.full.min.js`, y mira la consola del navegador.
 
 ## Los datos
 
