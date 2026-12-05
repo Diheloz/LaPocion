@@ -1,7 +1,6 @@
 # Decisiones del proyecto
 
-Registro de las decisiones tomadas por la persona dueña del proyecto
-y aplicadas en el código.
+Registro de las decisiones tomadas por Diego Alejandro Herrera Lozano y aplicadas en el código.
 
 ## 1. Mostrar las tiendas cerradas
 
@@ -51,3 +50,13 @@ tiendas, valida coordenadas y las ordena.
 
 **Consecuencia:** el código es más corto y fácil de entender. Si llega
 otro Excel sucio, hay que corregirlo en el archivo.
+
+## 5. Decisiones relevantes
+
+- Se dicidio simplificar el archivo de excel corrigiendo a mano los errores que tenia (codigo javascript en observaciones, ciudades iguales con diferente nombre, tiendas repetidas, y codificacion de los telefonos), se tomo esta decision con base a que es un archivo que contiene poca informacion.
+
+- La mejor opcion seria almacenar toda la informacion de las tiendas en una base de datos SQL con restricciones y reglas para evitar los errores mencionados en el punto anterior.
+
+- A su vez, para mayor seguridad, la informacion dentro de un backend y aplicando diferentes tipos de seguridad (logueo, roles de acceso, middlewares, consultas preparadas, etc) quedaria mas segura y no quedaria expuesta en el navegador, evitando acciones malintencionadas.
+
+- Si en un futuro hubiesen 2000 o mas tiendas en diferentes paises, diseñaria una base de datos en la cual almacenar la informacion de las tiendas en lugar de en un archivo de excel, esto permitira tener mas robustez, seguridad, y acceso a la informacion de una manera organizada y clara.

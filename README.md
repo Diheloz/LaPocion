@@ -4,10 +4,6 @@ Aplicación web que muestra las tiendas de **La Poción** en Colombia. Lee las t
 
 Es un sitio estático hecho con HTML, CSS y JavaScript: no usa base de datos, no hay que compilar nada y no depende de servicios de pago.
 
-## Sitio web desplegado
-
-- https://lapocion.freehosting.dev/
-
 ## Tecnologías
 
 | Tecnología | Uso |
